@@ -60,9 +60,9 @@ async function run() {
         breite: 200,
         isVollholz: true,
         varianten: [
-          { dicke: 23, preis: 0.0012 },
-          { dicke: 30, preis: 0.0014 },
-          { dicke: 38, preis: 0.0016 },
+          { dicke: 23, preis: 270 },
+          { dicke: 30, preis: 290 },
+          { dicke: 38, preis: 320 },
         ],
       },
     ];

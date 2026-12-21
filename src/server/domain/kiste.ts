@@ -14,7 +14,7 @@ export type T_Masse = {
 };
 
 export type T_CalculatedComponent_Type = "Brett" | "Balken" | "Riegel";
-export type T_CalculatedComponent_PricingUnit = "m2" | "cm3" | "m3";
+export type T_CalculatedComponent_PricingUnit = "m2" | "m3";
 
 export type T_CalculatedComponent = {
   type: T_CalculatedComponent_Type;
@@ -99,7 +99,7 @@ export interface T_KisteData extends T_KisteMaterialDetails {
 
 type BrettPricing = {
   price: number;
-  pricingUnit: "m2" | "cm3";
+  pricingUnit: "m2" | "m3";
   basisMenge: number;
 };
 
@@ -156,10 +156,11 @@ export class Kiste {
     const selectedBrettVarianteBoden =
       related?.selectedBrettVarianteBoden ??
       row.selectedBrettVarianteBoden ??
-      (holzBrettBoden?.varianten ?? []).find(
-        (variant) => variant.dicke === bodenDicke
-      ) ??
-      selectedBrettVariante;
+      (holzBrettBoden
+        ? (holzBrettBoden.varianten ?? []).find(
+            (variant) => variant.dicke === bodenDicke
+          ) ?? null
+        : selectedBrettVariante);
 
     return new Kiste({
       id: row.id,
@@ -250,13 +251,17 @@ export class Kiste {
 
   get selectedBrettVarianteBoden(): T_HolzplatteDicke | null {
     const bodenDicke = this.data.dickeBretterBoden ?? this.data.dickeBretter;
-    return (
-      this.data.selectedBrettVarianteBoden ??
-      (this.holzBrettBoden?.varianten ?? []).find(
-        (variant) => variant.dicke === bodenDicke
-      ) ??
-      this.selectedBrettVariante
-    );
+    if (this.data.selectedBrettVarianteBoden) {
+      return this.data.selectedBrettVarianteBoden;
+    }
+    if (this.data.holzBrettBoden) {
+      return (
+        (this.data.holzBrettBoden.varianten ?? []).find(
+          (variant) => variant.dicke === bodenDicke
+        ) ?? null
+      );
+    }
+    return this.selectedBrettVariante;
   }
 
   get holzBalkenLaengs(): T_Holzbalken | null {
@@ -413,11 +418,12 @@ export class Kiste {
     const preis = Number(variante?.preis ?? 0);
     const isVollholz = Boolean(material?.isVollholz);
     if (isVollholz) {
-      const volumenCm3 = (masse.laenge * masse.breite * masse.dicke) / 1000;
+      const volumenM3 =
+        (masse.laenge / 1000) * (masse.breite / 1000) * (masse.dicke / 1000);
       return {
-        price: volumenCm3 * preis,
-        pricingUnit: "cm3",
-        basisMenge: volumenCm3,
+        price: volumenM3 * preis,
+        pricingUnit: "m3",
+        basisMenge: volumenM3,
       };
     }
     const flaecheInM2 = (masse.laenge / 1000) * (masse.breite / 1000);
@@ -502,12 +508,14 @@ export class Kiste {
     return flaecheInMm2 / 1_000_000;
   }
 
-  /** Volumen aller über Kubikmeter abgerechneten Massivholzteile (Balken + Riegel). */
+  /** Volumen aller über Kubikmeter abgerechneten Massivholzteile (Balken, Riegel, Vollholzbretter). */
   get massivholzVolumenM3(): number {
     return this.components
       .filter(
         (component) =>
-          component.type === "Balken" || component.type === "Riegel",
+          component.type === "Balken" ||
+          component.type === "Riegel" ||
+          (component.type === "Brett" && component.pricingUnit === "m3"),
       )
       .reduce(
         (total, component) =>
@@ -520,10 +528,13 @@ export class Kiste {
       );
   }
 
-  /** Aufsummierte Fläche aller Plattenteile (Deckel, Boden, Seiten, Köpfe). */
+  /** Aufsummierte Fläche aller Plattenteile (Deckel, Boden, Seiten, Köpfe – ohne Vollholzbretter). */
   get plattenFlaecheM2(): number {
     return this.components
-      .filter((component) => component.type === "Brett")
+      .filter(
+        (component) =>
+          component.type === "Brett" && component.pricingUnit !== "m3",
+      )
       .reduce(
         (total, component) =>
           total +

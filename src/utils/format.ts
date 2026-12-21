@@ -6,7 +6,10 @@
 export function formatDecimal(value: number | null | undefined, digits = 2) {
   const numeric = Number(value ?? 0);
   if (!Number.isFinite(numeric)) return "–";
-  return numeric.toFixed(digits).replace(".", ",");
+  return new Intl.NumberFormat("de-DE", {
+    minimumFractionDigits: digits,
+    maximumFractionDigits: digits,
+  }).format(numeric);
 }
 
 export function formatEuro(value: number | null | undefined, digits = 2) {

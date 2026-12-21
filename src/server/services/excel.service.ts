@@ -210,11 +210,6 @@ export async function buildKistenSpecWorkbook(kisteId: number) {
     const isBrett = component.type === "Brett";
     const areaM2 =
       (component.masse.laenge * component.masse.breite) / 1_000_000;
-    const volumeCm3 =
-      (component.masse.laenge *
-        component.masse.breite *
-        component.masse.dicke) /
-      1000;
     const volumeM3 =
       (component.masse.laenge *
         component.masse.breite *
@@ -231,11 +226,10 @@ export async function buildKistenSpecWorkbook(kisteId: number) {
     ws.getCell(`E${row}`).value = component.masse.laenge;
     ws.getCell(`F${row}`).value = component.masse.breite;
     ws.getCell(`G${row}`).value = component.masse.dicke;
-    ws.getCell(`H${row}`).value = isBrett
-      ? component.pricingUnit === "cm3"
-        ? `${volumeCm3.toFixed(2).replace(".", ",")} cm³`
-        : `${areaM2.toFixed(4).replace(".", ",")} m²`
-      : `${volumeM3.toFixed(4).replace(".", ",")} m³`;
+    ws.getCell(`H${row}`).value =
+      isBrett && component.pricingUnit !== "m3"
+        ? `${areaM2.toFixed(4).replace(".", ",")} m²`
+        : `${volumeM3.toFixed(4).replace(".", ",")} m³`;
     ws.getCell(`I${row}`).value = unitPrice;
     ws.getCell(`J${row}`).value = totalPrice;
 

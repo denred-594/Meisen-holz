@@ -32,14 +32,14 @@ const kisteConfigBase = z.object({
 const ensureLaengsbalken = (val: any, ctx: z.RefinementCtx) => {
   if (val.kistentypId === "bellmer_lq" && !val.holzBalkenLaengsID) {
     ctx.addIssue({
-      code: z.ZodIssueCode.custom,
+      code: "custom",
       message: "Bitte Längsbalken auswählen",
       path: ["holzBalkenLaengsID"],
     });
   }
   if (val.holzBretterBodenID && !val.dickeBretterBoden) {
     ctx.addIssue({
-      code: z.ZodIssueCode.custom,
+      code: "custom",
       message: "Bitte Dicke für Bodenbrett auswählen",
       path: ["dickeBretterBoden"],
     });

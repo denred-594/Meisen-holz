@@ -493,7 +493,7 @@ export default function SettingsPage() {
                   }}
                 />
                 <Checkbox
-                  label="Vollholz (Abrechnung in €/cm³)"
+                  label="Vollholz (Abrechnung in €/m³)"
                   checked={platteForm.isVollholz ?? false}
                   onChange={(event) =>
                     setPlatteForm((f) => ({
@@ -527,10 +527,10 @@ export default function SettingsPage() {
                   />
                   <NumberInput
                     label={
-                      platteForm.isVollholz ? "Preis (€/cm³)" : "Preis (€/m²)"
+                      platteForm.isVollholz ? "Preis (€/m³)" : "Preis (€/m²)"
                     }
-                    placeholder="z. B. 24"
-                    step={0.1}
+                    placeholder={platteForm.isVollholz ? "z. B. 270" : "z. B. 24"}
+                    step={platteForm.isVollholz ? 1 : 0.1}
                     value={
                       platteForm.pendingPreis === ""
                         ? undefined
@@ -559,7 +559,7 @@ export default function SettingsPage() {
                         <Table.Th style={{ width: "40%" }}>Stärke (mm)</Table.Th>
                         <Table.Th style={{ width: "40%" }}>
                           {platteForm.isVollholz
-                            ? "Preis (€/cm³)"
+                            ? "Preis (€/m³)"
                             : "Preis (€/m²)"}
                         </Table.Th>
                         <Table.Th style={{ width: "20%" }}></Table.Th>
@@ -592,7 +592,9 @@ export default function SettingsPage() {
                           </Table.Td>
                           <Table.Td>
                             <NumberInput
-                              step={0.1}
+                              min={0}
+                              decimalScale={2}
+                              step={platteForm.isVollholz ? 1 : 0.1}
                               value={
                                 variant.preis === ""
                                   ? undefined
@@ -701,7 +703,7 @@ export default function SettingsPage() {
                           tt="none"
                           color={p.isVollholz ? "orange" : "blue"}
                         >
-                          {p.isVollholz ? "€/cm³" : "€/m²"}
+                          {p.isVollholz ? "€/m³" : "€/m²"}
                         </Badge>
                       </Table.Td>
                       <Table.Td>{p.breite ? `${p.breite} mm` : "–"}</Table.Td>
@@ -716,11 +718,8 @@ export default function SettingsPage() {
                                 style={{ fontVariantNumeric: "tabular-nums" }}
                               >
                                 {variante.dicke} mm ·{" "}
-                                {formatDecimal(
-                                  variante.preis,
-                                  p.isVollholz ? 4 : 2,
-                                )}{" "}
-                                {p.isVollholz ? "€/cm³" : "€/m²"}
+                                {formatDecimal(variante.preis, 2)}{" "}
+                                {p.isVollholz ? "€/m³" : "€/m²"}
                               </Badge>
                             ))}
                           </Group>
